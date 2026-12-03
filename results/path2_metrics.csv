@@ -1,0 +1,13 @@
+candidate,expression_regime,copies_per_cell,n_cu,qmax_ug_per_g,uptake_5ppm_freshwater_ug_g,uptake_5ppm_seawater_ug_g,salt_retention_pct,uptake_5ppm_pH4_2_ug_g,acid_strip_efficiency_pct,mL_1_3ppm_cleaned_per_L_OD5
+SSC_CuHelix_03_1Cu,Low (1e4 copies/cell),10000,1.0,3.77,3.67,3.66,99.72,0.03,99.12,4.9
+SSC_CuHelix_03_1Cu,Nominal (5e4 copies/cell),50000,1.0,18.84,18.34,18.29,99.72,0.16,99.12,24.6
+SSC_CuHelix_03_1Cu,High (1e5 copies/cell),100000,1.0,37.69,36.68,36.57,99.72,0.32,99.12,49.2
+SSC_CuHelix_03_2Cu,Low (1e4 copies/cell),10000,2.0,7.54,7.05,7.0,99.32,0.03,99.63,9.4
+SSC_CuHelix_03_2Cu,Nominal (5e4 copies/cell),50000,2.0,37.69,35.26,35.02,99.32,0.13,99.63,47.1
+SSC_CuHelix_03_2Cu,High (1e5 copies/cell),100000,2.0,75.37,70.53,70.05,99.32,0.26,99.63,94.3
+SSC_CuPep_005,Low (1e4 copies/cell),10000,1.0,3.77,3.72,3.59,96.53,0.02,99.45,4.8
+SSC_CuPep_005,Nominal (5e4 copies/cell),50000,1.0,18.84,18.59,17.94,96.53,0.1,99.45,24.2
+SSC_CuPep_005,High (1e5 copies/cell),100000,1.0,37.69,37.18,35.89,96.53,0.2,99.45,48.3
+Carboxylate_Ctrl,Low (1e4 copies/cell),10000,1.0,3.77,3.54,1.37,38.69,0.67,51.33,1.8
+Carboxylate_Ctrl,Nominal (5e4 copies/cell),50000,1.0,18.84,17.72,6.85,38.69,3.34,51.33,9.2
+Carboxylate_Ctrl,High (1e5 copies/cell),100000,1.0,37.69,35.43,13.71,38.69,6.67,51.33,18.5

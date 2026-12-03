@@ -1,0 +1,24 @@
+[{
+ "name": "LppOmpA_Rigid_CuHelix03_1Cu",
+ "modelSeeds": [
+  "42"
+ ],
+ "sequences": [
+  {
+   "proteinChain": {
+    "sequence": "CSSNAKIDQNPYVGFEMGYDWLGRMPYKGSVENGAYKAQGVQLTAKLGYPITDDLDIYTRLGGMVWRADTKSNVYGKNHDTGVSPVFAGGVEYAITPEIATRLEYQWTNNIGDAHTIGTRPDNAEAAAKEAAAKASAEHEAHAKAHEAHAKQHEAHQKS",
+    "count": 1,
+    "useStructureTemplate": true
+   }
+  },
+  {
+   "ion": {
+    "ion": "CU",
+    "count": 1
+   }
+  }
+ ],
+ "dialect": "alphafoldserver",
+ "version": 3
+}
+]

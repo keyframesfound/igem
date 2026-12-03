@@ -1,0 +1,24 @@
+[{
+ "name": "SSC_CuPep_005_Mg",
+ "modelSeeds": [
+  "42"
+ ],
+ "sequences": [
+  {
+   "proteinChain": {
+    "sequence": "ANHGDHHATHANNQEHGGHDE",
+    "count": 1,
+    "useStructureTemplate": true
+   }
+  },
+  {
+   "ion": {
+    "ion": "MG",
+    "count": 1
+   }
+  }
+ ],
+ "dialect": "alphafoldserver",
+ "version": 3
+}
+]

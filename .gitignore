@@ -1,0 +1,15 @@
+# macOS & Python caches
+.DS_Store
+__pycache__/
+*.pyc
+
+# Raw ColabFold / AlphaFold3 archives & heavy MSA/template caches
+*.zip
+*.tar.gz
+*.a3m
+msas/
+templates/
+*_env/
+
+# Duplicate draft PDF
+iGEM_2027_CuPep_Evaluation_Chat.pdf
