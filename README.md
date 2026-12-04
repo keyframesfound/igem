@@ -2,7 +2,7 @@
 
 **Rational sequence engineering, AlphaFold 3 metallopeptide validation, Lpp-OmpA fusion linker optimization, competitive biophysical modeling, and synthesis-ready DNA constructs.**
 
-> **Bottom Line:** Starting from an *in silico* random-motif library (`candidates.fasta`), we diagnosed disulfide-locking and disorder risks across the top ColabFold apo candidates, rationally engineered a **0-Cys salt-bridged $\alpha$-helical 6-His peptide (`SSC_CuHelix_03`: `SAEHEAHAKAHEAHAKQHEAHQKS`)**, validated **$\text{Cu}^{2+}$ over $\text{Mg}^{2+}$ selectivity** in AlphaFold 3 (`Seed 42`), rescued helix stability on the **Lpp-OmpA** anchor by replacing `(GGGGS)₂` with a rigid **`AEAAAKEAAAKA`** rod linker (`+20.8` to `+22.4` pLDDT, `20/20` peptide $\alpha$-helix H-bonds), and built a Path 2 Langmuir/pH biosorption model plus codon-diversified *E. coli* cloning constructs.
+> **Bottom Line:** Starting from an *in silico* random-motif library (`candidates.fasta`), we diagnosed disulfide-locking and disorder risks across the top ColabFold apo candidates, rationally engineered a **0-Cys salt-bridged $\alpha$-helical 6-His peptide (`SSC_CuHelix_03`: `SAEHEAHAKAHEAHAKQHEAHQKS`)**, formulated a structural **$\text{Cu}^{2+}$ over $\text{Mg}^{2+}$ selectivity** hypothesis in AlphaFold 3 (`Seed 42`), rescued helix stability on **Lpp-OmpA** by replacing `(GGGGS)₂` with a rigid **`AEAAAKEAAAKA`** rod linker (`+6` to `+8` pLDDT over folded `(GGGGS)₂` models `model_1–4`; `+20.8` to `+22.4` vs. unfolded `model_0`), built an uncalibrated Path 2 Langmuir/pH model with **$\text{Cu(OH)}_2$ precipitation bounds (`20 mM MES, pH 6.2`)**, and generated 5 pre-flank *E. coli* CDS constructs (including an HA-tagged display check) alongside [`WETLAB_SOP.md`](WETLAB_SOP.md).
 
 ---
 
@@ -12,8 +12,9 @@
 3. [DBTL Cycle 2: Rational 0-Cys $\alpha$-Helical Design & AlphaFold 3 Holo Validation](#3-dbtl-cycle-2-rational-0-cys-%CE%B1-helical-design--alphafold-3-holo-validation)
 4. [DBTL Cycle 3: Full Lpp-OmpA Fusion & Rigid-Linker Optimization](#4-dbtl-cycle-3-full-lpp-ompA-fusion--rigid-linker-optimization)
 5. [Path 2 Biophysical Model: Isotherm, pH Regeneration & Salt Resistance](#5-path-2-biophysical-model-isotherm-ph-regeneration--salt-resistance)
-6. [Ready-to-Order *E. coli* DNA Constructs & Wet-Lab Plan](#6-ready-to-order-e-coli-dna-constructs--wet-lab-plan)
-7. [Repository Structure & Reproducibility](#7-repository-structure--reproducibility)
+6. [Pre-Flank Verified *E. coli* DNA Constructs & Wet-Lab Plan](#6-pre-flank-verified-e-coli-dna-constructs--wet-lab-plan)
+7. [Biosafety, Containment & iGEM Attribution](#7-biosafety-containment--igem-attribution)
+8. [Repository Structure & Reproducibility](#8-repository-structure--reproducibility)
 
 ---
 
@@ -55,7 +56,10 @@ Using [`snippet.py`](snippet.py), 30 candidate peptides were generated (`candida
 ### Rational Helical-Wheel Engineering
 To combine **zero disulfide risk**, **rigid pre-organization**, and **minimal non-specific salt charge**, we designed **`SSC_CuHelix_03`** (`SAEHEAHAKAHEAHAKQHEAHQKS`, 24 aa, passes all [`snippet.py`](snippet.py) filters with `hsab_score = 10.444`, `GRAVY = -1.704`, `net_charge_ph7 = -0.40`):
 - **Single-Face 6-His Array:** Alternating `i, i+3` / `i, i+4` spacing places **`H4, H7, H11, H14, H18, H21`** along one solvent-exposed $100^\circ$ arc ($200^\circ\text{–}300^\circ$ on the helical wheel).
-- **Opposite-Face Salt-Bridge Stabilization:** Three `i, i+4` **`Glu–Lys` salt bridges** (`E5–K9`, `E12–K16`, `E19–K23` on $0^\circ\text{–}80^\circ$) plus an `S–A–E` N-cap and `Ala` spacers lock the $\alpha$-helix backbone.
+- **Opposite-Face Salt-Bridge Stabilization:** Three `i, i+4` **`Glu–Lys` pairs** (`E5–K9`, `E12–K16`, `E19–K23` on $0^\circ\text{–}80^\circ$) plus an `S–A–E` N-cap (`E3` sits near $200^\circ$ adjacent to the His arc) and `Ala` spacers support the $\alpha$-helix backbone (`E5–K9 = 3.45 Å` and `E12–K16 = 3.78 Å` direct salt bridges in the $\text{Mg}^{2+}$ control; solvent-exposed at `6.8–14.7 Å` in the $\text{Cu}^{2+}$ holo models).
+
+> [!NOTE]
+> **Scope of AlphaFold 3 Predictions:** AlphaFold 3 outputs (`Seed 42`) provide **structural plausibility and binding-mode hypotheses** (coordination geometry and local pocket confidence), **not** thermodynamic $\Delta G$ or equilibrium $K_d$ proof. Relative affinities and metal selectivity must be measured in the wet lab.
 
 ### AlphaFold 3 Holo Validation (`Seed 42`, `model_0.cif`)
 
@@ -99,26 +103,42 @@ We fused `SSC_CuHelix_03` to the processed Georgiou **Lpp(1–9)–OmpA(46–159
 | :---: | :---: |
 | <img src="figures/LppOmpA_Flex_CuHelix03_1Cu_molstar.png" width="380" alt="LppOmpA Flex Fusion"> | <img src="figures/LppOmpA_Rigid_CuHelix03_1Cu_molstar.png" width="380" alt="LppOmpA Rigid Fusion"> |
 
-**Why Rigid `AEAAAKEAAAKA` Wins:**
-- `(GGGGS)₂` decoupled the peptide from the anchor, dropping peptide pLDDT to `46.50` (`0/20` helical H-bonds) and letting $\text{Cu}^{2+}$ drift to `OmpA H79` in `model_0`. *(In the matching `Mg²⁺` control `lppompa_cuhelix03_mg`, $\text{Mg}^{2+}$ made **0 contacts** with `SSC_CuHelix_03` across all 5 models.)*
-- **`AEAAAKEAAAKA`** propagated a stiff, continuous 10-turn $\alpha$-helical rod directly out of the `Lpp-OmpA` cradle (`+20.8` to `+22.4` peptide pLDDT, `20/20` canonical helical H-bonds, `0.00` disorder, `ipTM 0.71`), and in `2 Cu²⁺` both $\text{Cu}^{2+}$ ions bind cleanly along the solvent-exposed `SSC_CuHelix_03` His ridge (`H142–H146` and `H149–H153`) across `model_0`–`model_3`.
+**All-5-Model (`model_0–4`) Transparency Audit (`Seed 42`):**
+
+| Construct (`Seed 42`) | `model_0` `PAE(pep->Cu)` min / mean (`PAE(CYS1->Cu)`) | `ranking_score` (`m0..m4`) | `ipTM` (`m0..m4`) | `pTM` (`m0..m4`) | `fraction_disordered` (`m0..m4`) | Linker pLDDT (`m0..m4`) | Peptide pLDDT (`m0..m4`) | Ion pLDDT (`m0..m4`) | Peptide H-bonds (`O_i–N_{i+4}`) | Barrel Contacts `< 4.5 Å` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Flex `(GGGGS)₂` + `1 Cu`** | `23.10 / 30.46 Å` (`12.90 Å`) | `0.77 / 0.71 / 0.68 / 0.66 / 0.56` | `0.63 / 0.66 / 0.71 / 0.70 / 0.56` | `0.49 / 0.54 / 0.53 / 0.54 / 0.55` | `0.34 / 0.15 / 0.00 / 0.00 / 0.01` | `33.59 / 40.18 / 39.39 / 40.18 / 40.08` | `46.50 / 60.03 / 60.65 / 60.88 / 61.54` | `52.53 / 54.49 / 57.75 / 57.40 / 50.75` | `0/20, 20/20, 19/20, 20/20, 16/20` | `0, 283, 140, 154, 236` |
+| **Rigid `AEAAAKEAAAKA` + `1 Cu`** | `8.80 / 11.64 Å` (`4.40 Å`) | `0.67 / 0.65 / 0.58 / 0.57 / 0.55` | `0.71 / 0.64 / 0.46 / 0.54 / 0.52` | `0.54 / 0.58 / 0.47 / 0.49 / 0.53` | `0.00 / 0.04 / 0.24 / 0.08 / 0.04` | `55.44 / 58.24 / 52.52 / 53.83 / 46.81` | `67.26 / 69.30 / 65.92 / 65.58 / 58.15` | `66.10 / 61.75 / 48.42 / 50.90 / 50.13` | `20/20, 15/20, 19/20, 20/20, 15/20` | `109, 151, 9, 69, 75` |
+| **Rigid `AEAAAKEAAAKA` + `2 Cu`** | `B: 4.90 / 7.73 Å`, `C: 7.20 / 8.55 Å` (`22.60 / 27.40 Å`) | `0.65 / 0.60 / 0.58 / 0.56 / 0.51` | `0.63 / 0.60 / 0.59 / 0.54 / 0.50` | `0.48 / 0.49 / 0.51 / 0.51 / 0.52` | `0.09 / 0.04 / 0.03 / 0.06 / 0.00` | `56.18 / 62.57 / 59.21 / 56.62 / 56.10` | `68.89 / 73.23 / 71.26 / 71.40 / 69.94` | `B: 41.45–46.93` / `C: 33.44–47.41` | `18/20, 20/20, 19/20, 20/20, 20/20` | `5, 69, 137, 77, 187` |
+
+**Why Rigid `AEAAAKEAAAKA` Wins (Honest All-Model Assessment):**
+- `(GGGGS)₂` `model_0` is an unfolded outlier (`46.50` peptide pLDDT, `0/20` helical H-bonds, `PAE(pep->Cu) min = 23.10 Å`) whose `0.77` `ranking_score` is inflated by AF3's `fraction_disordered` (`0.34`) term, while `model_1–4` collapse back onto the OmpA barrel (`140–283` contacts `< 4.5 Å`, peptide pLDDT `60.03–61.54`). *(In the matching `Mg²⁺` control `lppompa_cuhelix03_mg`, $\text{Mg}^{2+}$ made **0 contacts** with `SSC_CuHelix_03` across all 5 models.)*
+- **`AEAAAKEAAAKA`** delivers a consistent **`+6` to `+8` pLDDT** lift over folded `(GGGGS)₂` (`+20.8` to `+22.4` vs. `model_0`), lowers `PAE(pep -> Cu)` from `23.10 Å` to **`4.90–8.80 Å`**, and maintains `18–20/20` helical H-bonds across `model_0–3` in `2 Cu²⁺`.
+- **Two Caveats Noted Openly:** (1) In `Rigid + 1 Cu`, AF3 coordinates `Cu²⁺` partly to the un-lipidated N-terminal amine of `CYS1` (`1.67 Å`, `PAE(CYS1->Cu) = 4.40 Å`), which is an *in silico* modeling artifact because `CYS1` is triacylated into the outer membrane by LspA/Lnt *in vivo*; (2) in `Rigid + 2 Cu`, both `Cu²⁺` ions sit cleanly along `H142–H146` and `H149–H153` (`PAE(CYS1->Cu) = 22.60–27.40 Å`), with moderate ion pLDDT (`33.44–47.41`) reflecting dynamic surface coordination.
 
 ---
 
 ## 5. Path 2 Biophysical Model: Isotherm, pH Regeneration & Salt Resistance
 
-Implemented in [`scripts/path2_biophysical_model.py`](scripts/path2_biophysical_model.py) (results exported to [`results/path2_metrics.csv`](results/path2_metrics.csv)), linking AF3 stoichiometry directly to whole-cell biosorption:
+> [!IMPORTANT]
+> **Uncalibrated Priors — Pending Wet-Lab Fitting (Cycle 4):** All $K_{d,\text{Cu}}$, $K_{d,\text{Mg}}$, and surface copy numbers ($N_{\text{copies}}$) below are literature-guided pre-experimental priors used to bracket assay ranges and buffer pH. They will be fit directly to wet-lab $\text{Cu}^{2+}$ depletion curves in Cycle 4.
 
-$$Q_{\max} = \frac{N_{\text{copies}} \cdot n_{\text{Cu}} \cdot \text{MW}_{\text{Cu}}}{N_A \cdot m_{\text{cell}}}, \qquad \theta_{\text{Cu}}(\text{pH}, [\text{Mg}^{2+}]) = \frac{[\text{Cu}^{2+}]}{[\text{Cu}^{2+}] + K_{d,\text{Cu}}\left(1 + 10^{\text{p}K_a - \text{pH}}\right)^m \left(1 + \frac{[\text{Mg}^{2+}]}{K_{d,\text{Mg}}}\right)}$$
+Implemented in [`scripts/path2_biophysical_model.py`](scripts/path2_biophysical_model.py) (results exported to [`results/path2_metrics.csv`](results/path2_metrics.csv)), using the thermodynamically additive competitive partition equilibrium capped by $\text{Cu(OH)}_2$ solubility ($K_{sp} = 2.2 \times 10^{-20}$):
 
-Using *E. coli* dry cell mass $m_{\text{cell}} = 2.8 \times 10^{-13}\text{ g DCW/cell}$ ($3.57 \times 10^{12}\text{ cells/g DCW}$), $\text{His p}K_a = 6.0$ ($m = 2$), and seawater $[\text{Mg}^{2+}] = 53\text{ mM}$:
+$$Q_{\max} = \frac{N_{\text{copies}} \cdot n_{\text{Cu}} \cdot \text{MW}_{\text{Cu}}}{N_A \cdot m_{\text{cell}}}, \qquad \theta_{\text{Cu}}(\text{pH}, [\text{Mg}^{2+}]) = \frac{[\text{Cu}^{2+}]_{\text{free}} / K_{d,\text{Cu}}}{\left(1 + 10^{\text{p}K_a - \text{pH}}\right)^m + [\text{Cu}^{2+}]_{\text{free}} / K_{d,\text{Cu}} + [\text{Mg}^{2+}] / K_{d,\text{Mg}}}$$
 
-| Model Regime ($5\times 10^4\text{ copies/cell}$) | $Q_{\max}$ ($\mu\text{g Cu}^{2+}/\text{g DCW}$) | Uptake @ 5 ppm SW ($\mu\text{g/g}$) | Salt Retention vs. Freshwater | Acid Strip @ pH 4.2 |
+- **$\text{Cu(OH)}_2$ Precipitation Boundary:** Maximum dissolved free $\text{Cu}^{2+}$ is **`5.57 ppm` at `pH 6.2`**, dropping sharply to `1.40 ppm` at `pH 6.5` and `0.0222 ppm` at `pH 7.4`. All bench assays therefore run in **`20 mM MES` buffer at `pH 6.0–6.2`**—never **PBS** ($\text{Cu}_3(\text{PO}_4)_2$ precipitation), **Tris** (amine chelation), or `pH > 6.5` at $\ge 1\text{ ppm Cu}^{2+}$.
+- **Background & Signal Detectability:** Because native *E. coli* LPS/peptidoglycan also binds $\text{Cu}^{2+}$ non-specifically ($Q_{\text{bg}}$), subtracting matched **`LppOmpA_Empty`** / **`6×His→Ala`** controls is mandatory; if using colorimetric kits rather than ICP-MS/ICP-OES, a **`3× Tandem` repeat** (`56.53–113.06 µg/g DCW`) is modeled alongside `1×` to widen the signal-to-background margin.
+
+Using *E. coli* dry cell mass $m_{\text{cell}} = 2.8 \times 10^{-13}\text{ g DCW/cell}$ ($3.57 \times 10^{12}\text{ cells/g DCW}$), $\text{His p}K_a = 6.0$ ($m = 2$), `1.0 ppm` $\text{Cu}^{2+}$ in `20 mM MES` (`pH 6.2`), and seawater $[\text{Mg}^{2+}] = 53\text{ mM}$:
+
+| Model Regime ($5\times 10^4\text{ copies/cell}$) | $Q_{\max}$ ($\mu\text{g Cu}^{2+}/\text{g DCW}$) | Uptake @ 1.0 ppm SW, pH 6.2 ($\mu\text{g/g}$) | Salt Retention vs. Freshwater | Acid Strip @ pH 4.2 |
 | :--- | :---: | :---: | :---: | :---: |
-| **`SSC_CuHelix_03` ($n=1\text{ Cu}^{2+}$, $K_{d,\text{Cu}}=2\ \mu\text{M}$)** | 18.84 | 18.29 | **99.7%** | **99.1%** |
-| **`SSC_CuHelix_03` ($n=2\text{ Cu}^{2+}$, AF3 dual-site)** | **37.69** *(75.37 @ $10^5$/cell)* | **35.02** *(70.05 @ $10^5$/cell)* | **99.3%** | **99.6%** |
-| **`SSC_CuPep_005` ($n=1\text{ Cu}^{2+}$, Asp20 $\text{Mg}^{2+}$ site)** | 18.84 | 17.94 | 96.5% | 99.5% |
-| **Carboxylate Control ($\text{Asp}/\text{Glu}$, $K_{d,\text{Mg}}=2\text{ mM}$)** | 18.84 | 6.85 | **38.7%** *(fouled)* | 51.3% |
+| **`SSC_CuHelix_03` ($1\times$, $n=1\text{ Cu}^{2+}$, $K_{d,\text{Cu}}=2\ \mu\text{M}$)** | 18.84 *(37.69 @ $10^5$)* | 13.94 *(27.88 @ $10^5$)* | **99.0%** | **99.7%** |
+| **`SSC_CuHelix_03` ($1\times$, $n=2\text{ Cu}^{2+}$, AF3 dual-site)** | 37.69 *(75.37 @ $10^5$)* | 20.06 *(40.12 @ $10^5$)* | **98.2%** | **99.9%** |
+| **`SSC_CuHelix_03` (`3× Tandem`, $n=3\text{ Cu}^{2+}$)** | **56.53** *(113.06 @ $10^5$)* | **41.83** *(83.65 @ $10^5$)* | **99.0%** | **99.7%** |
+| **`SSC_CuPep_005` ($n=1\text{ Cu}^{2+}$, Asp20 $\text{Mg}^{2+}$ site)** | 18.84 | 14.09 | 87.4% | 99.5% |
+| **Carboxylate Control ($\text{Asp}/\text{Glu}$, $K_{d,\text{Mg}}=2\text{ mM}$)** | 18.84 | 1.93 | **13.6%** *(fouled)* | 5.1% |
 
 <p align="center">
   <img src="figures/path2_langmuir_isotherm.svg" width="760" alt="Path 2 Langmuir Isotherm"><br><br>
@@ -128,30 +148,42 @@ Using *E. coli* dry cell mass $m_{\text{cell}} = 2.8 \times 10^{-13}\text{ g DCW
 
 ---
 
-## 6. Ready-to-Order *E. coli* DNA Constructs & Wet-Lab Plan
+## 6. Pre-Flank Verified *E. coli* DNA Constructs & Wet-Lab Plan
 
-Generated and verified in [`constructs/CONSTRUCTS.md`](constructs/CONSTRUCTS.md) and [`constructs/dna_constructs.fasta`](constructs/dna_constructs.fasta) via [`scripts/design_dna_constructs.py`](scripts/design_dna_constructs.py). All 4 constructs include the 20-aa Lpp signal peptide (`MKATKLVLGAVILGSTLLAG`), double stop (`TAATAA`), exact lossless back-translation, zero homopolymers $\ge 6\text{ bp}$, zero internal Shine–Dalgarno (`AGGAGG`) sites, and **zero restriction sites** (`EcoRI`, `XbaI`, `SpeI`, `PstI`, `BsaI`, `BsmBI`, `SapI`, `NdeI`, `BamHI`, `XhoI`) on both strands.
+Generated and verified in [`constructs/CONSTRUCTS.md`](constructs/CONSTRUCTS.md) and [`constructs/dna_constructs.fasta`](constructs/dna_constructs.fasta) via [`scripts/design_dna_constructs.py`](scripts/design_dna_constructs.py). All **5 Pre-Flank Verified CDS Constructs** include the 20-aa Lpp signal peptide (`MKATKLVLGAVILGSTLLAG`), double stop (`TAATAA`), exact lossless back-translation, zero rare codons (`AGA`, `AGG`, `CGA`, `CGG`, `CTA`, `ATA`, `CCC`, `GGA`, `GGG`, `TTA`), zero homopolymers $\ge 6\text{ bp}$, zero internal Shine–Dalgarno traps (`AGGAGG`, `GGAGG`, `AGGAG`), 50-bp GC within `42.0–62.0%`, and **zero restriction sites** (`EcoRI`, `XbaI`, `SpeI`, `PstI`, `BsaI`, `BsmBI`, `SapI`, `NdeI`, `BamHI`, `XhoI`) on both strands.
 
-| Construct ID | Length (aa / bp) | GC% | Max Tail / CDS Repeat | Role |
+> [!NOTE]
+> **Before Ordering DNA:** Attach a moderately regulated promoter (**`pBAD`** arabinose-inducible or medium Anderson **`J23106`**—never strong T7, to avoid `Lpp-OmpA` outer-membrane toxicity) + RBS, a double terminator (**`BBa_B0015`**), and your lab's cloning overhangs (Gibson, Golden Gate `BsaI`, or RFC10 BioBrick).
+
+| Construct ID | Length (aa / bp) | GC% (50-bp Window) | Max Tail / CDS Repeat | Role |
 | :--- | :---: | :---: | :---: | :--- |
-| **`LppOmpA_Rigid_SSC_CuHelix_03`** | 179 aa / 543 bp | 52.85% | 0 bp / 0 bp | **Primary candidate:** rigid $\alpha$-helical rod + 0-Cys 6-His array |
-| **`LppOmpA_Flex_SSC_CuPep_005`** | 174 aa / 528 bp | 53.03% | 0 bp / 0 bp | **DBTL benchmark:** library-derived induced-fit 4-His pocket |
-| **`LppOmpA_Rigid_SSC_CuHelix_03_6A`** | 179 aa / 543 bp | 54.33% | 8 bp / 0 bp | **Knockout control:** all 6 His $\to$ Ala (`SAEAEAAAKAAEAAAKQAEAAQKS`) |
-| **`LppOmpA_Empty`** | 143 aa / 435 bp | 52.41% | 0 bp / 0 bp | **Baseline control:** empty Lpp-OmpA membrane anchor |
+| **`LppOmpA_Rigid_SSC_CuHelix_03`** | 179 aa / 543 bp | 51.75% (42.0–58.0%) | 0 bp / 0 bp | **Primary candidate:** rigid $\alpha$-helical rod + 0-Cys 6-His array |
+| **`LppOmpA_HA_Rigid_SSC_CuHelix_03`** | 190 aa / 576 bp | 51.22% (42.0–58.0%) | 0 bp / 0 bp | **Display-check variant:** built-in HA tag (`YPYDVPDYA-GS`) + rigid rod + `CuHelix_03` |
+| **`LppOmpA_Flex_SSC_CuPep_005`** | 174 aa / 528 bp | 52.08% (42.0–62.0%) | 0 bp / 0 bp | **DBTL benchmark:** library-derived induced-fit 4-His pocket |
+| **`LppOmpA_Rigid_SSC_CuHelix_03_6A`** | 179 aa / 543 bp | 52.49% (42.0–62.0%) | 0 bp / 0 bp | **Knockout control:** all 6 His $\to$ Ala (`SAEAEAAAKAAEAAAKQAEAAQKS`) |
+| **`LppOmpA_Empty`** | 143 aa / 435 bp | 50.8% (42.0–58.0%) | 0 bp / 0 bp | **Baseline control:** empty Lpp-OmpA membrane anchor |
 
-> **Wet-Lab Tag Warning:** Do **not** append a $6\times\text{His}$ tag (it binds $\text{Cu}^{2+}$ and confounds assays). Use an **HA (`YPYDVPDYA`)** or **Strep-tag II (`WSHPQFEK`)** tag if antibody display verification is needed.
+> **Wet-Lab Tag Warning:** Do **not** append a $6\times\text{His}$ tag (it binds $\text{Cu}^{2+}$ and confounds assays). Use **`LppOmpA_HA_Rigid_SSC_CuHelix_03`** (`YPYDVPDYA`) for anti-HA outer-membrane display verification.
 
-### Recommended Wet-Lab Validation Sequence
-1. **Outer-Membrane Display Verification:** Proteinase K surface accessibility assay or anti-HA/Strep immunofluorescence.
-2. **Salt-Resistant $\text{Cu}^{2+}$ Biosorption:** Compare $\text{CuSO}_4$ depletion across all 4 constructs in freshwater buffer vs. artificial seawater ($\sim 0.5\text{ M NaCl}$, $53\text{ mM MgCl}_2$) and $\text{Cu}^{2+}+\text{Zn}^{2+}$ competition using ICP-OES/ICP-MS or colorimetric assay.
-3. **pH Regeneration Cycles:** Capture at pH $7.4$ and strip/reuse at pH $4.0\text{–}4.5$ across $\ge 3$ cycles.
+### Bench Validation Summary (Full Protocol in [`WETLAB_SOP.md`](WETLAB_SOP.md))
+1. **Outer-Membrane Display Verification:** Anti-HA immunofluorescence/dot-blot + Proteinase K surface shaving on `LppOmpA_HA_Rigid_SSC_CuHelix_03` vs. `LppOmpA_Empty`.
+2. **Salt-Resistant $\text{Cu}^{2+}$ Biosorption (`20 mM MES, pH 6.2`):** Measure $\text{CuSO}_4$ (`0.2–1.0 ppm`) depletion across all 5 constructs + cell-free control (`n = 3`) in freshwater, artificial seawater (`0.50 M NaCl`, `53 mM MgCl₂`), and $\text{Cu}^{2+}+\text{Zn}^{2+}$ competition via ICP-MS/ICP-OES or colorimetric assay.
+3. **pH Regeneration Cycles:** Capture at **`pH 6.2` (`20 mM MES`)** and acid-strip at **`pH 4.2`** (`20 mM` sodium acetate) across $\ge 3$ cycles.
 
 ---
 
-## 7. Repository Structure & Reproducibility
+## 7. Biosafety, Containment & iGEM Attribution
+
+- **BSL-1 Containment & Non-Living Biosorbent Deployment:** All cloning and expression use non-pathogenic **BSL-1 *E. coli* K-12** under standard laboratory containment with **zero environmental release of live GMOs**. In [`WETLAB_SOP.md`](WETLAB_SOP.md), every assay tests **heat-inactivated (`70 °C`, 20 min, verified 0 CFU) / lyophilized non-living cell biomass** alongside live controls, enabling safe closed-cartridge or immobilized biosorbent operation.
+- **Transparent iGEM Attribution:** Project conception, HSAB design targets, wet-lab experimental planning, and judging preparation are student-led; AI assistance was used for Python tooling, ColabFold/AlphaFold 3 structural inspection, and mathematical modeling scripts (with [`snippet.py`](snippet.py) generating the Cycle 1 random library and `SSC_CuHelix_03` rationally engineered in Cycle 2). All Cycle 4 wet-lab cloning, assays, and parameter calibration remain independent bench validation by the team.
+
+---
+
+## 8. Repository Structure & Reproducibility
 
 ```text
 ├── README.md                              # Project Wiki documentation & DBTL summary
+├── WETLAB_SOP.md                          # Bench-ready SOP (MES pH 6.2, controls, heat-kill)
 ├── LICENSE                                # MIT License
 ├── snippet.py                             # Path 1: HSAB metallopeptide library generator
 ├── candidates.fasta / candidates_summary.csv
@@ -159,7 +191,7 @@ Generated and verified in [`constructs/CONSTRUCTS.md`](constructs/CONSTRUCTS.md)
 │   ├── design_dna_constructs.py           # Codon-diversified E. coli CDS generator & QC
 │   └── path2_biophysical_model.py         # Path 2 Langmuir / pH / salinity model & SVG plots
 ├── constructs/
-│   ├── CONSTRUCTS.md                      # Synthesis-ready cloning sheet
+│   ├── CONSTRUCTS.md                      # Pre-flank verified CDS cloning sheet (5 constructs)
 │   ├── dna_constructs.fasta
 │   └── dna_constructs.csv
 ├── figures/                               # Mol* 3D visualizations & Path 2 SVG plots

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """
-iGEM 2027 - Codon-Diversified E. coli DNA Construct Generator
-Generates synthesis-ready, restriction-site-free, repeat-minimized DNA coding
-sequences for Lpp-OmpA surface-displayed Cu2+-binding metallopeptides and
-matched negative controls.
+iGEM 2027 - Codon-Diversified E. coli Pre-Flank CDS Generator & QC Tool
+Generates high-CAI, rare-codon-free, restriction-site-free, repeat-minimized
+coding sequences (CDS) for Lpp-OmpA surface-displayed Cu2+-binding peptides,
+an HA-tagged display-verification construct, and matched knockout/empty controls.
+
+NOTE: These are Pre-Flank Verified CDS sequences. Before ordering from IDT/Twist,
+prepend your lab's regulated promoter (e.g., pBAD or J23106) + RBS, append a
+double terminator (e.g., BBa_B0015), and add cloning overhangs (Gibson / BsaI / RFC10).
 
 License: MIT
 """
@@ -32,6 +36,12 @@ CONSTRUCT_SPECS: List[Dict[str, str]] = [
         "role": "Primary candidate: rigid alpha-helical rod + 0-Cys 6-His Cu2+ array",
     },
     {
+        "id": "LppOmpA_HA_Rigid_SSC_CuHelix_03",
+        "linker": "YPYDVPDYAGSAEAAAKEAAAKA",
+        "peptide": "SAEHEAHAKAHEAHAKQHEAHQKS",
+        "role": "Display-check variant: HA epitope (YPYDVPDYA-GS) before rigid rod + CuHelix_03",
+    },
+    {
         "id": "LppOmpA_Flex_SSC_CuPep_005",
         "linker": "GGGGSGGGGS",
         "peptide": "ANHGDHHATHANNQEHGGHDE",
@@ -51,23 +61,23 @@ CONSTRUCT_SPECS: List[Dict[str, str]] = [
     },
 ]
 
-# Preferred E. coli K-12 high-usage codons (excluding rare AGA, AGG, CTA, ATA, CCC, CGG)
+# Preferred E. coli K-12 high-usage codons (excluding rare AGA, AGG, CGA, CGG, CTA, ATA, CCC, GGA, GGG, TTA)
 ECOLI_CODONS: Dict[str, List[str]] = {
     "A": ["GCG", "GCC", "GCA", "GCT"],
     "C": ["TGC", "TGT"],
     "D": ["GAT", "GAC"],
     "E": ["GAA", "GAG"],
     "F": ["TTT", "TTC"],
-    "G": ["GGC", "GGT", "GGA", "GGG"],
+    "G": ["GGC", "GGT"],
     "H": ["CAT", "CAC"],
     "I": ["ATT", "ATC"],
     "K": ["AAA", "AAG"],
-    "L": ["CTG", "TTA", "TTG", "CTT", "CTC"],
+    "L": ["CTG", "CTC", "CTT", "TTG"],
     "M": ["ATG"],
     "N": ["AAC", "AAT"],
     "P": ["CCG", "CCA", "CCT"],
     "Q": ["CAG", "CAA"],
-    "R": ["CGT", "CGC", "CGA"],
+    "R": ["CGT", "CGC"],
     "S": ["AGC", "TCT", "TCC", "AGT", "TCG", "TCA"],
     "T": ["ACC", "ACG", "ACT", "ACA"],
     "V": ["GTG", "GTT", "GTC", "GTA"],
@@ -94,7 +104,7 @@ CODON_TABLE: Dict[str, str] = {
     "GGT": "G", "GGC": "G", "GGA": "G", "GGG": "G",
 }
 
-FORBIDDEN_DNA_SITES: Dict[str, str] = {
+RESTRICTION_SITES: Dict[str, str] = {
     "EcoRI": "GAATTC",
     "XbaI": "TCTAGA",
     "SpeI": "ACTAGT",
@@ -108,13 +118,16 @@ FORBIDDEN_DNA_SITES: Dict[str, str] = {
     "NdeI": "CATATG",
     "BamHI": "GGATCC",
     "XhoI": "CTCGAG",
-    "Internal_SD": "AGGAGG",
+}
+
+FORWARD_TRAPS: Dict[str, str] = {
+    "SD_GGAGG": "GGAGG",
+    "SD_AGGAG": "AGGAG",
 }
 
 
 def revcomp(seq: str) -> str:
-    comp = str.maketrans("ACGT", "TGCA")
-    return seq.translate(comp)[::-1]
+    return seq.translate(str.maketrans("ACGT", "TGCA"))[::-1]
 
 
 def translate(dna: str) -> str:
@@ -135,7 +148,7 @@ def max_homopolymer(dna: str) -> int:
     return max(len(m.group(0)) for m in re.finditer(r"(.)\1*", dna))
 
 
-def max_direct_repeat_len(dna: str, min_len: int = 10) -> int:
+def max_direct_repeat_len(dna: str, min_len: int = 9) -> int:
     n = len(dna)
     best = 0
     for length in range(min_len, n // 2 + 1):
@@ -156,67 +169,46 @@ def max_direct_repeat_len(dna: str, min_len: int = 10) -> int:
 def find_forbidden_hits(dna: str) -> List[str]:
     hits = []
     rc = revcomp(dna)
-    for name, site in FORBIDDEN_DNA_SITES.items():
+    for name, site in RESTRICTION_SITES.items():
         if site in dna or site in rc:
+            hits.append(name)
+    for name, motif in FORWARD_TRAPS.items():
+        if motif in dna:
             hits.append(name)
     return hits
 
 
-def optimize_dna(protein_seq: str, seed: int = 42, trials: int = 6000) -> str:
-    """Diversify synonymous E. coli codons to eliminate restriction sites & repeats."""
+def optimize_anchor(anchor_aa: str, seed: int = 42, trials: int = 12000) -> str:
     rng = random.Random(seed)
     best_dna = None
     best_score = 1e9
-
     for _ in range(trials):
-        codons: List[str] = []
-        recent: List[str] = []
-        for aa in protein_seq:
+        codons = []
+        for aa in anchor_aa:
             choices = ECOLI_CODONS[aa]
-            if len(choices) == 1:
-                chosen = choices[0]
-            else:
-                # Prefer codons not used in the last 3 positions for the same aa
-                filtered = [c for c in choices if c not in recent[-4:]]
-                pool = filtered if filtered else choices
-                chosen = rng.choice(pool)
-            codons.append(chosen)
-            recent.append(chosen)
-
-        dna = "".join(codons) + "TAATAA"
-        if find_forbidden_hits(dna):
-            continue
-        if max_homopolymer(dna) >= 6:
+            codons.append(choices[0] if len(choices) == 1 else rng.choice(choices))
+        dna = "".join(codons)
+        if find_forbidden_hits(dna) or max_homopolymer(dna) >= 6:
             continue
         gc = gc_percent(dna)
         wmin, wmax = window_gc_range(dna, 50)
-        if not (45.0 <= gc <= 60.0) or wmin < 35.0 or wmax > 68.0:
+        if not (45.0 <= gc <= 58.0) or wmin < 38.0 or wmax > 62.0:
             continue
-
-        tail_dna = dna[143 * 3 :] if len(protein_seq) > 143 else dna
-        rep_all = max_direct_repeat_len(dna, 10)
-        rep_tail = max_direct_repeat_len(tail_dna, 9)
-        if rep_tail >= 12:
-            continue
-
-        score = 10.0 * rep_tail + 2.0 * rep_all + abs(gc - 52.5) + 0.1 * (wmax - wmin)
+        rep_all = max_direct_repeat_len(dna, 9)
+        tail_gc = gc_percent(dna[-50:])
+        score = 5.0 * rep_all + 2.0 * max(0.0, wmax - 58.0) + 2.0 * max(0.0, tail_gc - 52.0) + abs(gc - 51.5)
         if score < best_score:
             best_score = score
             best_dna = dna
-
     if best_dna is None:
-        raise RuntimeError(f"Failed to optimize DNA for sequence of length {len(protein_seq)}")
-    assert translate(best_dna) == protein_seq + "**"
+        raise RuntimeError("Failed to optimize shared anchor within <= 62% 50-bp GC window")
     return best_dna
 
 
 def main() -> None:
     CONSTRUCTS_DIR.mkdir(parents=True, exist_ok=True)
     anchor_aa = LPP_SIGNAL + LPP_MATURE + OMPA_46_159  # 143 aa
-
-    # Optimize shared anchor once so all 4 constructs share identical anchor DNA
-    anchor_dna_with_stop = optimize_dna(anchor_aa, seed=42, trials=4000)
-    anchor_dna = anchor_dna_with_stop[:-6]
+    anchor_dna = optimize_anchor(anchor_aa, seed=42)
 
     rows: List[Dict[str, object]] = []
     for idx, spec in enumerate(CONSTRUCT_SPECS):
@@ -224,51 +216,44 @@ def main() -> None:
         full_aa = anchor_aa + tail_aa
 
         if tail_aa:
-            # Optimize tail while checking full-CDS junction constraints
             best_full = None
             best_score = 1e9
-            rng = random.Random(100 + idx)
-            for _ in range(8000):
-                tail_codons = []
-                for pos, aa in enumerate(tail_aa):
-                    choices = ECOLI_CODONS[aa]
-                    if len(choices) == 1:
-                        tail_codons.append(choices[0])
-                    else:
-                        # Rotate away from recently used codon at same aa
-                        prev_same = [
-                            tail_codons[j]
-                            for j in range(len(tail_codons))
-                            if tail_aa[j] == aa
-                        ]
-                        avail = [c for c in choices if c not in prev_same[-2:]]
-                        tail_codons.append(rng.choice(avail if avail else choices))
+            rng = random.Random(200 + idx)
+            for _ in range(25000):
+                tail_codons = [
+                    ECOLI_CODONS[aa][0] if len(ECOLI_CODONS[aa]) == 1 else rng.choice(ECOLI_CODONS[aa])
+                    for aa in tail_aa
+                ]
                 tail_dna = "".join(tail_codons) + "TAATAA"
                 full_dna = anchor_dna + tail_dna
-                if find_forbidden_hits(full_dna):
-                    continue
-                if max_homopolymer(full_dna) >= 6:
+                if find_forbidden_hits(full_dna) or max_homopolymer(full_dna) >= 6:
                     continue
                 gc = gc_percent(full_dna)
                 wmin, wmax = window_gc_range(full_dna, 50)
-                if not (45.0 <= gc <= 60.0) or wmin < 35.0 or wmax > 68.0:
+                if not (45.0 <= gc <= 58.0) or wmin < 38.0 or wmax > 62.0:
                     continue
-                rep_tail = max_direct_repeat_len(tail_dna, 9)
-                rep_all = max_direct_repeat_len(full_dna, 10)
-                if rep_tail >= 12:
+                rep_tail = max_direct_repeat_len(tail_dna[:-6], 8)
+                rep_all = max_direct_repeat_len(full_dna, 9)
+                if rep_tail >= 11:
                     continue
-                sc = 10.0 * rep_tail + 2.0 * rep_all + abs(gc - 52.5)
+                sc = 12.0 * rep_tail + 3.0 * rep_all + 2.0 * max(0.0, wmax - 58.0) + abs(gc - 52.0)
                 if sc < best_score:
                     best_score = sc
                     best_full = full_dna
             if best_full is None:
-                raise RuntimeError(f"Could not optimize {spec['id']}")
+                raise RuntimeError(f"Could not optimize {spec['id']} within <= 62% GC window")
             dna_seq = best_full
         else:
             dna_seq = anchor_dna + "TAATAA"
+            assert not find_forbidden_hits(dna_seq)
+            wmin, wmax = window_gc_range(dna_seq, 50)
+            assert wmin >= 38.0 and wmax <= 62.0
 
         assert translate(dna_seq) == full_aa + "**"
         assert not find_forbidden_hits(dna_seq)
+        inframe_codons = {dna_seq[i : i + 3] for i in range(0, len(dna_seq) - 6, 3)}
+        rare_set = {"AGA", "AGG", "CGA", "CGG", "CTA", "ATA", "CCC", "GGA", "GGG", "TTA"}
+        assert not (inframe_codons & rare_set), f"Rare in-frame codons found: {inframe_codons & rare_set}"
 
         gc = round(gc_percent(dna_seq), 2)
         wmin, wmax = window_gc_range(dna_seq, 50)
@@ -292,7 +277,6 @@ def main() -> None:
             "dna_seq": dna_seq,
         })
 
-    # Write FASTA
     fasta_path = CONSTRUCTS_DIR / "dna_constructs.fasta"
     with fasta_path.open("w", encoding="utf-8") as f:
         for r in rows:
@@ -301,25 +285,25 @@ def main() -> None:
                 f"| GC={r['gc_percent']}% | {r['role']}\n{r['dna_seq']}\n"
             )
 
-    # Write CSV
     csv_path = CONSTRUCTS_DIR / "dna_constructs.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
 
-    # Write CONSTRUCTS.md
     md_lines = [
-        "# Wet-Lab Cloning & Synthesis Constructs (`E. coli` K-12 Codon-Diversified)",
+        "# Pre-Flank Verified Cloning CDS Constructs (`E. coli` K-12 Codon-Diversified)",
         "",
-        "All 4 matched constructs share the identical codon-optimized **Lpp(1–29)–OmpA(46–159)** outer-membrane display anchor (including the 20-aa Lpp signal peptide `MKATKLVLGAVILGSTLLAG` for Sec/LspA export) and terminate with a double stop (`TAATAA`).",
+        "All 5 matched constructs share the identical codon-optimized **Lpp(1–29)–OmpA(46–159)** outer-membrane display anchor (including the 20-aa Lpp signal peptide `MKATKLVLGAVILGSTLLAG` for Sec/LspA export) and terminate with a double stop (`TAATAA`).",
         "",
         "> [!IMPORTANT]",
-        "> **Do NOT append a 6×His purification tag** to these constructs—a 6×His tag binds Cu²⁺ and confounds biosorption assays. If you want an epitope tag for anti-body surface verification, insert an **HA tag (`YPYDVPDYA`)** or **Strep-tag II (`WSHPQFEK`)** instead of FLAG (whose 5 Asp residues can weakly chelate cations).",
+        "> **Pre-Flank CDS Notice:** These are verified coding sequences (`ATG...TAATAA`), **not** full expression cassettes yet. Before ordering gBlocks from IDT/Twist, prepend a **moderately regulated promoter** (`pBAD` arabinose-inducible or `J23106`—avoid strong T7 to prevent Lpp-OmpA membrane toxicity) + **RBS**, append a **double terminator** (`BBa_B0015`), and attach your cloning overhangs (Gibson, Golden Gate `BsaI`, or RFC10 BioBrick).",
+        ">",
+        "> **Tag Warning:** Do **not** append a `6×His` tag (binds Cu²⁺). Use `LppOmpA_HA_Rigid_SSC_CuHelix_03` (built-in **HA tag `YPYDVPDYA`**) for anti-HA outer-membrane display verification.",
         "",
         "## Construct Summary & Synthesis QC",
         "",
-        "| Construct ID | Length (aa / bp) | GC% (50-bp Window) | Max Homopolymer | Max Tail Repeat | Max CDS Repeat | Restricted Sites | Role |",
+        "| Construct ID | Length (aa / bp) | GC% (50-bp Window) | Max Homopolymer | Max Tail Repeat | Max CDS Repeat | Restricted / SD Sites | Role |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
     ]
     for r in rows:
@@ -332,7 +316,7 @@ def main() -> None:
 
     md_lines.extend([
         "",
-        "Checked and cleared on both strands: `EcoRI`, `XbaI`, `SpeI`, `PstI` (iGEM RFC10), `BsaI`, `BsmBI`, `SapI` (Golden Gate / Type IIS), `NdeI`, `BamHI`, `XhoI` (pET MCS), homopolymers `>= 6 bp`, and internal Shine–Dalgarno (`AGGAGG`). Every DNA sequence was verified by exact in-silico back-translation (`translate(dna) == protein + '**'`).",
+        "Checked and cleared: `EcoRI`, `XbaI`, `SpeI`, `PstI`, `BsaI`, `BsmBI`, `SapI`, `NdeI`, `BamHI`, `XhoI` (both strands), internal Shine–Dalgarno (`AGGAGG`, `GGAGG`, `AGGAG`), homopolymers `>= 6 bp`, rare codons (`AGA`, `AGG`, `CGA`, `CGG`, `CTA`, `ATA`, `CCC`, `GGA`, `GGG`, `TTA`), 50-bp GC bounds `38–62%`, and lossless in-silico translation (`translate(dna) == protein + '**'`).",
         "",
         "## Sequences",
         "",
@@ -350,12 +334,12 @@ def main() -> None:
 
     (CONSTRUCTS_DIR / "CONSTRUCTS.md").write_text("\n".join(md_lines), encoding="utf-8")
 
-    print(f"Exported {len(rows)} verified DNA constructs to {CONSTRUCTS_DIR}")
+    print(f"Exported {len(rows)} verified Pre-Flank DNA constructs to {CONSTRUCTS_DIR}")
     for r in rows:
         print(
-            f"  {r['id']:34s} | {r['aa_length']} aa / {r['dna_length_bp']} bp | "
-            f"GC={r['gc_percent']}% | tail_rep={r['max_tail_repeat_bp']}bp | "
-            f"cds_rep={r['max_cds_repeat_bp']}bp | sites={r['forbidden_sites']}"
+            f"  {r['id']:35s} | {r['aa_length']} aa / {r['dna_length_bp']} bp | "
+            f"GC={r['gc_percent']}% ({r['gc_50bp_min']}-{r['gc_50bp_max']}%) | "
+            f"tail_rep={r['max_tail_repeat_bp']}bp | cds_rep={r['max_cds_repeat_bp']}bp | sites={r['forbidden_sites']}"
         )
 
 
