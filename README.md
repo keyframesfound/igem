@@ -2,7 +2,7 @@
 
 **Rational sequence engineering, AlphaFold 3 metallopeptide validation, Lpp-OmpA fusion linker optimization, competitive biophysical modeling, and synthesis-ready DNA constructs.**
 
-> **Bottom Line:** Starting from an *in silico* random-motif library (`candidates.fasta`), we diagnosed disulfide-locking and disorder risks across the top ColabFold apo candidates, rationally engineered a **0-Cys salt-bridged $\alpha$-helical 6-His peptide (`SSC_CuHelix_03`: `SAEHEAHAKAHEAHAKQHEAHQKS`)**, formulated a structural **$\text{Cu}^{2+}$ over $\text{Mg}^{2+}$ selectivity** hypothesis in AlphaFold 3 (`Seed 42`), rescued helix stability on **Lpp-OmpA** by replacing `(GGGGS)₂` with a rigid **`AEAAAKEAAAKA`** rod linker (`+6` to `+8` pLDDT over folded `(GGGGS)₂` models `model_1–4`; `+20.8` to `+22.4` vs. unfolded `model_0`), built an uncalibrated Path 2 Langmuir/pH model with **$\text{Cu(OH)}_2$ precipitation bounds (`20 mM MES, pH 6.2`)**, and generated 5 pre-flank *E. coli* CDS constructs (including an HA-tagged display check) alongside [`WETLAB_SOP.md`](WETLAB_SOP.md).
+> **Bottom Line:** Starting from an *in silico* random-motif library (`candidates.fasta`), we diagnosed disulfide-locking and disorder risks across the top ColabFold apo candidates, rationally engineered a **0-Cys salt-bridged $\alpha$-helical 6-His peptide (`SSC_CuHelix_03`: `SAEHEAHAKAHEAHAKQHEAHQKS`)**, formulated a structural **$\text{Cu}^{2+}$ over $\text{Mg}^{2+}$ selectivity** hypothesis in AlphaFold 3 (`Seed 42`), rescued helix stability on **Lpp-OmpA** by replacing `(GGGGS)₂` with a rigid **`AEAAAKEAAAKA`** rod linker (`+6` to `+8` pLDDT over folded `(GGGGS)₂` models `model_1–4`; `+20.8` to `+22.4` vs. unfolded `model_0`), built an uncalibrated Path 2 Langmuir/pH model with **$\text{Cu(OH)}_2$ precipitation bounds (`20 mM MES, pH 6.2`)**, and generated **6 ready-to-order `pBAD` pre-cloned plasmids** (including `3× Tandem` and an HA-tagged display check) in [`constructs/pbad_cassettes_twist.fasta`](constructs/pbad_cassettes_twist.fasta) alongside [`ORDERING_GUIDE.md`](ORDERING_GUIDE.md) and [`WETLAB_SOP.md`](WETLAB_SOP.md).
 
 ---
 
@@ -12,7 +12,7 @@
 3. [DBTL Cycle 2: Rational 0-Cys $\alpha$-Helical Design & AlphaFold 3 Holo Validation](#3-dbtl-cycle-2-rational-0-cys-%CE%B1-helical-design--alphafold-3-holo-validation)
 4. [DBTL Cycle 3: Full Lpp-OmpA Fusion & Rigid-Linker Optimization](#4-dbtl-cycle-3-full-lpp-ompA-fusion--rigid-linker-optimization)
 5. [Path 2 Biophysical Model: Isotherm, pH Regeneration & Salt Resistance](#5-path-2-biophysical-model-isotherm-ph-regeneration--salt-resistance)
-6. [Pre-Flank Verified *E. coli* DNA Constructs & Wet-Lab Plan](#6-pre-flank-verified-e-coli-dna-constructs--wet-lab-plan)
+6. [Ready-to-Order *E. coli* DNA Constructs, `pBAD` Cassettes & Wet-Lab Plan](#6-ready-to-order-e-coli-dna-constructs-pbad-cassettes--wet-lab-plan)
 7. [Biosafety, Containment & iGEM Attribution](#7-biosafety-containment--igem-attribution)
 8. [Repository Structure & Reproducibility](#8-repository-structure--reproducibility)
 
@@ -148,26 +148,27 @@ Using *E. coli* dry cell mass $m_{\text{cell}} = 2.8 \times 10^{-13}\text{ g DCW
 
 ---
 
-## 6. Pre-Flank Verified *E. coli* DNA Constructs & Wet-Lab Plan
+## 6. Ready-to-Order *E. coli* DNA Constructs, `pBAD` Cassettes & Wet-Lab Plan
 
-Generated and verified in [`constructs/CONSTRUCTS.md`](constructs/CONSTRUCTS.md) and [`constructs/dna_constructs.fasta`](constructs/dna_constructs.fasta) via [`scripts/design_dna_constructs.py`](scripts/design_dna_constructs.py). All **5 Pre-Flank Verified CDS Constructs** include the 20-aa Lpp signal peptide (`MKATKLVLGAVILGSTLLAG`), double stop (`TAATAA`), exact lossless back-translation, zero rare codons (`AGA`, `AGG`, `CGA`, `CGG`, `CTA`, `ATA`, `CCC`, `GGA`, `GGG`, `TTA`), zero homopolymers $\ge 6\text{ bp}$, zero internal Shine–Dalgarno traps (`AGGAGG`, `GGAGG`, `AGGAG`), 50-bp GC within `42.0–62.0%`, and **zero restriction sites** (`EcoRI`, `XbaI`, `SpeI`, `PstI`, `BsaI`, `BsmBI`, `SapI`, `NdeI`, `BamHI`, `XhoI`) on both strands.
+Generated and verified in [`constructs/CONSTRUCTS.md`](constructs/CONSTRUCTS.md), [`constructs/dna_constructs.fasta`](constructs/dna_constructs.fasta), and [`constructs/pbad_cassettes_twist.fasta`](constructs/pbad_cassettes_twist.fasta) via [`scripts/design_dna_constructs.py`](scripts/design_dna_constructs.py). All **6 Verified CDS Constructs** include the 20-aa Lpp signal peptide (`MKATKLVLGAVILGSTLLAG`), zero `OmpT` dibasic sites (`RR/KR/RK/KK`), double stop (`TAATAA`), exact lossless back-translation, zero rare codons (`AGA`, `AGG`, `CGA`, `CGG`, `CTA`, `ATA`, `CCC`, `GGA`, `GGG`, `TTA`), zero homopolymers $\ge 6\text{ bp}$, zero internal Shine–Dalgarno traps (`AGGAGG`, `GGAGG`, `AGGAG`), 50-bp GC within `42.0–62.0%`, and **zero restriction sites** (`EcoRI`, `XbaI`, `SpeI`, `PstI`, `BsaI`, `BsmBI`, `SapI`, `NdeI`, `BamHI`, `XhoI`) on both strands.
 
-> [!NOTE]
-> **Before Ordering DNA:** Attach a moderately regulated promoter (**`pBAD`** arabinose-inducible or medium Anderson **`J23106`**—never strong T7, to avoid `Lpp-OmpA` outer-membrane toxicity) + RBS, a double terminator (**`BBa_B0015`**), and your lab's cloning overhangs (Gibson, Golden Gate `BsaI`, or RFC10 BioBrick).
+> [!IMPORTANT]
+> **Ready-to-Order Pre-Cloned Plasmid Setup (`pTwist Chlor Medium Copy` + RFC1000 `BsaI`):** Upload [`constructs/pbad_cassettes_twist.fasta`](constructs/pbad_cassettes_twist.fasta) directly to **Twist Bioscience Clonal Genes** in **`pTwist Chlor Medium Copy`** (`p15A`, Chloramphenicol `25 µg/mL`). Each self-contained insert carries **`RFC1000 BsaI prefix (GGTCTCAGGAG)` + `araC–P_BAD (U00096.3, 1,247 bp)` + `BBa_B0034 RBS` + `verified CDS` + `BBa_B0015 double terminator` + `RFC1000 BsaI suffix (CGCTTGAGACC)`**—ready to transform into *E. coli* TOP10/DH10B with zero cloning, while staying `BsaI`-compatible with iGEM RFC1000. See [`ORDERING_GUIDE.md`](ORDERING_GUIDE.md) for the complete reagent & 2-tier assay shopping list.
 
-| Construct ID | Length (aa / bp) | GC% (50-bp Window) | Max Tail / CDS Repeat | Role |
-| :--- | :---: | :---: | :---: | :--- |
-| **`LppOmpA_Rigid_SSC_CuHelix_03`** | 179 aa / 543 bp | 51.75% (42.0–58.0%) | 0 bp / 0 bp | **Primary candidate:** rigid $\alpha$-helical rod + 0-Cys 6-His array |
-| **`LppOmpA_HA_Rigid_SSC_CuHelix_03`** | 190 aa / 576 bp | 51.22% (42.0–58.0%) | 0 bp / 0 bp | **Display-check variant:** built-in HA tag (`YPYDVPDYA-GS`) + rigid rod + `CuHelix_03` |
-| **`LppOmpA_Flex_SSC_CuPep_005`** | 174 aa / 528 bp | 52.08% (42.0–62.0%) | 0 bp / 0 bp | **DBTL benchmark:** library-derived induced-fit 4-His pocket |
-| **`LppOmpA_Rigid_SSC_CuHelix_03_6A`** | 179 aa / 543 bp | 52.49% (42.0–62.0%) | 0 bp / 0 bp | **Knockout control:** all 6 His $\to$ Ala (`SAEAEAAAKAAEAAAKQAEAAQKS`) |
-| **`LppOmpA_Empty`** | 143 aa / 435 bp | 50.8% (42.0–58.0%) | 0 bp / 0 bp | **Baseline control:** empty Lpp-OmpA membrane anchor |
+| Construct ID | Bare CDS (aa / bp) | CDS GC% (50-bp Window) | Max Tail / CDS Repeat | Full `pBAD` Cassette (`pbad_cassettes_twist.fasta`) | Role |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`LppOmpA_Rigid_SSC_CuHelix_03`** | 179 aa / 543 bp | 51.75% (42.0–58.0%) | 0 bp / 0 bp | **1,975 bp** (`50.08% GC`) | **Primary `1×` candidate:** rigid $\alpha$-helical rod + 0-Cys 6-His array |
+| **`LppOmpA_Rigid_3xTandem_SSC_CuHelix_03`** | 237 aa / 717 bp | 51.88% (42.0–60.0%) | 11 bp / 11 bp | **2,149 bp** (`50.26% GC`) | **High-capacity `3×` tandem variant:** `3× CuHelix_03` (`EAAAK`-spaced) for colorimetric & ICP signal boost |
+| **`LppOmpA_HA_Rigid_SSC_CuHelix_03`** | 190 aa / 576 bp | 51.39% (42.0–58.0%) | 0 bp / 0 bp | **2,008 bp** (`50.0% GC`) | **Display-check variant:** built-in HA tag (`YPYDVPDYA-GS`) + rigid rod + `CuHelix_03` |
+| **`LppOmpA_Flex_SSC_CuPep_005`** | 174 aa / 528 bp | 52.08% (42.0–62.0%) | 0 bp / 0 bp | **1,960 bp** (`50.15% GC`) | **DBTL benchmark:** library-derived induced-fit 4-His pocket |
+| **`LppOmpA_Rigid_SSC_CuHelix_03_6A`** | 179 aa / 543 bp | 52.49% (42.0–62.0%) | 0 bp / 0 bp | **1,975 bp** (`50.28% GC`) | **Knockout control:** all 6 His $\to$ Ala (`SAEAEAAAKAAEAAAKQAEAAQKS`) |
+| **`LppOmpA_Empty`** | 143 aa / 435 bp | 50.8% (42.0–58.0%) | 0 bp / 0 bp | **1,867 bp** (`49.76% GC`) | **Baseline control:** empty Lpp-OmpA membrane anchor |
 
 > **Wet-Lab Tag Warning:** Do **not** append a $6\times\text{His}$ tag (it binds $\text{Cu}^{2+}$ and confounds assays). Use **`LppOmpA_HA_Rigid_SSC_CuHelix_03`** (`YPYDVPDYA`) for anti-HA outer-membrane display verification.
 
-### Bench Validation Summary (Full Protocol in [`WETLAB_SOP.md`](WETLAB_SOP.md))
+### Bench Validation Summary (Full Protocol in [`WETLAB_SOP.md`](WETLAB_SOP.md) & [`ORDERING_GUIDE.md`](ORDERING_GUIDE.md))
 1. **Outer-Membrane Display Verification:** Anti-HA immunofluorescence/dot-blot + Proteinase K surface shaving on `LppOmpA_HA_Rigid_SSC_CuHelix_03` vs. `LppOmpA_Empty`.
-2. **Salt-Resistant $\text{Cu}^{2+}$ Biosorption (`20 mM MES, pH 6.2`):** Measure $\text{CuSO}_4$ (`0.2–1.0 ppm`) depletion across all 5 constructs + cell-free control (`n = 3`) in freshwater, artificial seawater (`0.50 M NaCl`, `53 mM MgCl₂`), and $\text{Cu}^{2+}+\text{Zn}^{2+}$ competition via ICP-MS/ICP-OES or colorimetric assay.
+2. **Salt-Resistant $\text{Cu}^{2+}$ Biosorption (`20 mM MES, pH 6.2`):** Measure $\text{CuSO}_4$ (`0.2–1.0 ppm`) depletion across all 6 constructs + cell-free control (`n = 3`) in freshwater, artificial seawater (`0.50 M NaCl`, `53 mM MgCl₂`), and $\text{Cu}^{2+}+\text{Zn}^{2+}$ competition using a colorimetric Cu kit for fast screening + ICP-MS/ICP-OES confirmation.
 3. **pH Regeneration Cycles:** Capture at **`pH 6.2` (`20 mM MES`)** and acid-strip at **`pH 4.2`** (`20 mM` sodium acetate) across $\ge 3$ cycles.
 
 ---
@@ -184,15 +185,18 @@ Generated and verified in [`constructs/CONSTRUCTS.md`](constructs/CONSTRUCTS.md)
 ```text
 ├── README.md                              # Project Wiki documentation & DBTL summary
 ├── WETLAB_SOP.md                          # Bench-ready SOP (MES pH 6.2, controls, heat-kill)
+├── ORDERING_GUIDE.md                      # Twist pre-cloned plasmid & reagent shopping guide
 ├── LICENSE                                # MIT License
 ├── snippet.py                             # Path 1: HSAB metallopeptide library generator
 ├── candidates.fasta / candidates_summary.csv
 ├── scripts/
-│   ├── design_dna_constructs.py           # Codon-diversified E. coli CDS generator & QC
+│   ├── arac_pbad_u00096.txt               # Verified E. coli K-12 araC-P_BAD module (1,247 bp)
+│   ├── design_dna_constructs.py           # Codon-diversified E. coli CDS & pBAD cassette QC
 │   └── path2_biophysical_model.py         # Path 2 Langmuir / pH / salinity model & SVG plots
 ├── constructs/
-│   ├── CONSTRUCTS.md                      # Pre-flank verified CDS cloning sheet (5 constructs)
-│   ├── dna_constructs.fasta
+│   ├── CONSTRUCTS.md                      # Verified CDS & pBAD cassette cloning sheet (6 constructs)
+│   ├── pbad_cassettes_twist.fasta         # Ready-to-upload Twist pTwist Chlor Medium Copy inserts
+│   ├── dna_constructs.fasta               # Bare verified CDSs (BsaI/SapI/RFC10-free)
 │   └── dna_constructs.csv
 ├── figures/                               # Mol* 3D visualizations & Path 2 SVG plots
 ├── results/path2_metrics.csv              # Quantitative Path 2 model outputs

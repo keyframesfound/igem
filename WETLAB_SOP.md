@@ -4,18 +4,19 @@
 
 ---
 
-## 1. Strains & Matched Control Panel (5 Constructs)
-Assemble all constructs from [`constructs/dna_constructs.fasta`](constructs/dna_constructs.fasta) behind a **moderately regulated promoter** (`pBAD` arabinose-inducible or medium Anderson `J23106` + `B0015` double terminator—**avoid strong T7**, as `Lpp-OmpA` overexpression stresses the outer membrane):
-1. `LppOmpA_Rigid_SSC_CuHelix_03` — **Primary candidate**
-2. `LppOmpA_HA_Rigid_SSC_CuHelix_03` — **HA-tagged display check** (no 6×His tag!)
-3. `LppOmpA_Flex_SSC_CuPep_005` — **Library DBTL benchmark**
-4. `LppOmpA_Rigid_SSC_CuHelix_03_6A` — **`6×His→Ala` knockout control**
-5. `LppOmpA_Empty` — **Empty anchor background control**
+## 1. Strains & Matched Control Panel (6 Pre-Cloned `pBAD` Plasmids)
+Order all 6 self-contained `pBAD` cassettes from [`constructs/pbad_cassettes_twist.fasta`](constructs/pbad_cassettes_twist.fasta) as **Twist Clonal Genes** in **`pTwist Chlor Medium Copy`** (`p15A` origin, **Chloramphenicol `25 µg/mL`**; see [`ORDERING_GUIDE.md`](ORDERING_GUIDE.md)), and transform into **BSL-1 *E. coli* TOP10 or DH10B** (`Δ(ara-leu)` for clean arabinose titration; avoid strong T7):
+1. `LppOmpA_Rigid_SSC_CuHelix_03` — **Primary `1×` candidate** (`1,975 bp` cassette)
+2. `LppOmpA_Rigid_3xTandem_SSC_CuHelix_03` — **High-capacity `3×` tandem candidate** (`2,149 bp` cassette; best signal for colorimetric kits)
+3. `LppOmpA_HA_Rigid_SSC_CuHelix_03` — **HA-tagged display check** (`2,008 bp` cassette; no `6×His` tag!)
+4. `LppOmpA_Flex_SSC_CuPep_005` — **Library DBTL benchmark** (`1,960 bp` cassette)
+5. `LppOmpA_Rigid_SSC_CuHelix_03_6A` — **`6×His→Ala` knockout control** (`1,975 bp` cassette)
+6. `LppOmpA_Empty` — **Empty anchor background control** (`1,867 bp` cassette)
 
 ---
 
 ## 2. Gentle Expression & Heat-Killed Biosorbent Prep
-1. Inoculate 50 mL LB + antibiotic from sequence-verified colonies; grow at 37 °C to $\text{OD}_{600} \approx 0.4$.
+1. Inoculate 50 mL LB + **`25 µg/mL` Chloramphenicol** from sequence-verified colonies; grow at 37 °C to $\text{OD}_{600} \approx 0.4$.
 2. Shift to **25–30 °C** and induce gently (`0.02%–0.1% L-arabinose` for `pBAD`, 4 h) to maximize outer-membrane folding without lysis.
 3. Wash cells $2\times$ in **`20 mM MES` buffer (`pH 6.2`)** and resuspend to normalized **`OD600 = 10–20`** ($\approx 3.5\text{–}7.0\text{ g DCW/L}$).
 4. *(Biosafety branch)* Split an aliquot and **heat-inactivate at 70 °C for 20 min** (confirm zero CFU on LB agar).
